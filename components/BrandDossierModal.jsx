@@ -1,24 +1,42 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { Image as ImageIcon } from 'lucide-react';
+import { Image as ImageIcon, ZoomIn } from 'lucide-react';
 import { brandCases } from '@/data/brandCases';
+import { graphicDesignCases } from '@/data/graphicDesignCases';
 import { withBasePath } from '@/lib/assetPath';
 
+const ARCHIVE_TABS = [
+  { id: 'brand', label: 'Brand & Identity' },
+  { id: 'graphic', label: 'Graphic Design' },
+];
+
 export default function BrandDossierModal({ onClose }) {
+  const [activeTab, setActiveTab] = useState('brand');
   const [selectedId, setSelectedId] = useState(brandCases[0].id);
   const [copiedHex, setCopiedHex] = useState(null);
+  const [lightboxImage, setLightboxImage] = useState(null);
 
   useEffect(() => {
     const handleKeyDown = (e) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape') {
+        if (lightboxImage) setLightboxImage(null);
+        else onClose();
+      }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [onClose]);
+  }, [onClose, lightboxImage]);
 
+  const casesList = activeTab === 'graphic' ? graphicDesignCases : brandCases;
   const activeCase =
-    brandCases.find((item) => item.id === selectedId) || brandCases[0];
+    casesList.find((item) => item.id === selectedId) || casesList[0];
+
+  const handleSelectTab = (nextTab) => {
+    setActiveTab(nextTab);
+    const nextList = nextTab === 'graphic' ? graphicDesignCases : brandCases;
+    setSelectedId(nextList[0].id);
+  };
 
   const handleCopyHex = (hex) => {
     if (typeof navigator !== 'undefined' && navigator.clipboard) {
@@ -32,7 +50,7 @@ export default function BrandDossierModal({ onClose }) {
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="Brand and Identity Editorial Archive"
+      aria-label="Brand and Print Editorial Archive"
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-2 sm:p-4 md:p-6 animate-in fade-in duration-150"
       onClick={onClose}
     >
@@ -42,14 +60,38 @@ export default function BrandDossierModal({ onClose }) {
         onClick={(e) => e.stopPropagation()}
       >
         {/* Top Studio Index Header */}
-        <div className="flex items-center justify-between gap-2 sm:gap-3 px-3.5 py-3 sm:px-6 sm:py-4 border-b border-[#1F2937] bg-[#F3E8D2] shrink-0">
-          <div className="flex items-center gap-4 min-w-0">
-            <span className="font-mono text-xs uppercase tracking-widest px-2 py-0.5 border border-[#1F2937] bg-[#FAF3E6] shrink-0">
-              BRAND &amp; IDENTITY ARCHIVE
+        <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3 px-3.5 py-3 sm:px-6 sm:py-4 border-b border-[#1F2937] bg-[#F3E8D2] shrink-0">
+          <div className="flex flex-wrap items-center gap-2.5 sm:gap-4 min-w-0">
+            <span className="font-mono text-xs uppercase tracking-widest px-2 py-1 border border-[#1F2937] bg-[#FAF3E6] shrink-0">
+              BRAND &amp; PRINT ARCHIVE
             </span>
-            <span className="hidden sm:inline font-mono text-xs text-[#4B5563] truncate">
-              SELECTED WORKS + ACTIVE STUDIO WIP // 2025–2026
-            </span>
+
+            {/* Section Tabs */}
+            <div
+              role="tablist"
+              aria-label="Brand and Print sections"
+              className="inline-flex border border-[#1F2937] bg-[#FAF3E6] divide-x divide-[#1F2937]"
+            >
+              {ARCHIVE_TABS.map((tab) => {
+                const isActive = activeTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    role="tab"
+                    type="button"
+                    aria-selected={isActive}
+                    onClick={() => handleSelectTab(tab.id)}
+                    className={`px-3 py-1 font-mono text-xs uppercase tracking-wider transition-colors cursor-pointer whitespace-nowrap ${
+                      isActive
+                        ? 'bg-[#1F2937] text-[#FAF3E6] font-bold'
+                        : 'text-[#1F2937] hover:bg-[#EFE4CE]'
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
           <button
@@ -66,7 +108,7 @@ export default function BrandDossierModal({ onClose }) {
         <div className="flex-1 grid grid-cols-1 md:grid-cols-12 min-h-0 overflow-y-auto md:overflow-hidden">
           {/* Left Column: Case Index Directory */}
           <aside className="md:col-span-5 border-b md:border-b-0 md:border-r border-[#1F2937] divide-y divide-[#1F2937] bg-[#FAF3E6] md:overflow-y-auto">
-            {brandCases.map((item) => {
+            {casesList.map((item) => {
               const isSelected = item.id === activeCase.id;
               return (
                 <button
@@ -133,7 +175,41 @@ export default function BrandDossierModal({ onClose }) {
 
             {/* Optional Visual Proof / Gallery Frame */}
             <div className="border border-[#1F2937] bg-[#FAF3E6]">
-              {activeCase.images && activeCase.images.length >= 3 ? (
+              {activeCase.equalGrid && activeCase.images && activeCase.images.length > 0 ? (
+                <div
+                  className={`grid grid-cols-1 divide-y sm:divide-y-0 sm:divide-x divide-[#1F2937] ${
+                    activeCase.images.length >= 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-2'
+                  }`}
+                >
+                  {activeCase.images.map((imgSrc, i) => {
+                    const label = activeCase.imageLabels?.[i] || `${activeCase.title} ${i + 1}`;
+                    return (
+                      <button
+                        key={imgSrc}
+                        type="button"
+                        onClick={() => setLightboxImage({ src: withBasePath(imgSrc), label })}
+                        className={`group p-3 flex flex-col justify-between gap-2 text-left cursor-zoom-in transition-colors ${
+                          i % 2 === 0 ? 'bg-white hover:bg-[#FAF3E6]' : 'bg-[#FAF3E6] hover:bg-[#F3E8D2]'
+                        }`}
+                      >
+                        <div className="relative flex-1 flex items-center justify-center w-full">
+                          <img
+                            src={withBasePath(imgSrc)}
+                            alt={label}
+                            className="max-h-64 w-full object-contain transition-transform duration-200 group-hover:scale-[1.02]"
+                          />
+                          <span className="opacity-0 group-hover:opacity-100 transition-opacity absolute bottom-1.5 right-1.5 p-1 bg-[#1F2937]/85 text-[#FAF3E6] border border-[#FAF3E6]/30">
+                            <ZoomIn className="w-3.5 h-3.5" />
+                          </span>
+                        </div>
+                        <p className="font-mono text-[10px] uppercase tracking-widest text-neutral-600">
+                          FIG 0{i + 1} // {label}
+                        </p>
+                      </button>
+                    );
+                  })}
+                </div>
+              ) : activeCase.images && activeCase.images.length >= 3 ? (
                 <div className="divide-y divide-[#1F2937]">
                   <div
                     className="p-6 flex flex-col justify-between gap-3 min-h-[160px]"
@@ -193,7 +269,10 @@ export default function BrandDossierModal({ onClose }) {
                 </div>
               ) : activeCase.images && activeCase.images.length > 1 ? (
                 <div className="grid grid-cols-1 sm:grid-cols-12 divide-y sm:divide-y-0 sm:divide-x divide-[#1F2937]">
-                  <div className="sm:col-span-5 bg-[#08090B] p-4 flex flex-col justify-between gap-2">
+                  <div
+                    className="sm:col-span-5 bg-[#08090B] p-4 flex flex-col justify-between gap-2"
+                    style={activeCase.imageBg ? { backgroundColor: activeCase.imageBg } : undefined}
+                  >
                     <div className="flex-1 flex items-center justify-center">
                       <img
                         src={withBasePath(activeCase.images[0])}
@@ -207,7 +286,10 @@ export default function BrandDossierModal({ onClose }) {
                       </p>
                     )}
                   </div>
-                  <div className="sm:col-span-7 bg-white p-3 flex flex-col justify-between gap-2">
+                  <div
+                    className="sm:col-span-7 bg-white p-3 flex flex-col justify-between gap-2"
+                    style={activeCase.imageBg ? { backgroundColor: activeCase.imageBg } : undefined}
+                  >
                     <div className="flex-1 flex items-center justify-center">
                       <img
                         src={withBasePath(activeCase.images[1])}
@@ -216,15 +298,26 @@ export default function BrandDossierModal({ onClose }) {
                       />
                     </div>
                     {activeCase.imageLabels?.[1] && (
-                      <p className="font-mono text-[10px] uppercase tracking-widest text-neutral-500">
+                      <p
+                        className={`font-mono text-[10px] uppercase tracking-widest ${
+                          activeCase.imageBg ? 'text-neutral-400' : 'text-neutral-500'
+                        }`}
+                      >
                         FIG 02 // {activeCase.imageLabels[1]}
                       </p>
                     )}
                   </div>
                 </div>
               ) : activeCase.images && activeCase.images.length === 1 ? (
-                <div
-                  className="p-6 flex items-center justify-center min-h-[180px]"
+                <button
+                  type="button"
+                  onClick={() =>
+                    setLightboxImage({
+                      src: withBasePath(activeCase.images[0]),
+                      label: activeCase.imageLabels?.[0] || activeCase.title,
+                    })
+                  }
+                  className="group w-full p-6 flex flex-col items-center justify-center gap-3 min-h-[180px] cursor-zoom-in text-left"
                   style={{
                     background:
                       activeCase.id === 'olivia-gale-identity'
@@ -232,12 +325,24 @@ export default function BrandDossierModal({ onClose }) {
                         : activeCase.imageBg || '#F3E8D2',
                   }}
                 >
-                  <img
-                    src={withBasePath(activeCase.images[0])}
-                    alt={activeCase.title}
-                    className="max-h-44 object-contain"
-                  />
-                </div>
+                  <div className="relative flex items-center justify-center">
+                    <img
+                      src={withBasePath(activeCase.images[0])}
+                      alt={activeCase.imageLabels?.[0] || activeCase.title}
+                      className={`${
+                        activeCase.isPortraitPoster ? 'max-h-[420px] shadow-md' : 'max-h-44'
+                      } object-contain transition-transform duration-200 group-hover:scale-[1.01]`}
+                    />
+                    <span className="opacity-0 group-hover:opacity-100 transition-opacity absolute bottom-2 right-2 p-1.5 bg-[#1F2937]/85 text-[#FAF3E6] border border-[#FAF3E6]/30">
+                      <ZoomIn className="w-3.5 h-3.5" />
+                    </span>
+                  </div>
+                  {activeCase.imageLabels?.[0] && (
+                    <p className="w-full font-mono text-[10px] uppercase tracking-widest text-[#4B5563]">
+                      FIG 01 // {activeCase.imageLabels[0]} (CLICK TO ZOOM)
+                    </p>
+                  )}
+                </button>
               ) : (
                 <div className="px-4 py-6 flex items-center justify-between gap-4 text-[#4B5563]">
                   <div className="flex items-center gap-3">
@@ -341,6 +446,41 @@ export default function BrandDossierModal({ onClose }) {
           </section>
         </div>
       </div>
+
+      {/* Fullscreen Image Lightbox */}
+      {lightboxImage && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={lightboxImage.label}
+          className="fixed inset-0 z-[60] flex flex-col items-center justify-center bg-black/85 backdrop-blur-sm p-4 sm:p-8"
+          onClick={(e) => {
+            e.stopPropagation();
+            setLightboxImage(null);
+          }}
+        >
+          <div
+            className="max-w-4xl w-full flex flex-col items-center gap-3"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="w-full flex items-center justify-between gap-4 text-[#FAF3E6] font-mono text-xs uppercase tracking-widest">
+              <span className="truncate">{lightboxImage.label}</span>
+              <button
+                type="button"
+                onClick={() => setLightboxImage(null)}
+                className="px-3 py-1 border border-[#FAF3E6]/40 bg-[#1F2937] hover:bg-[#E11D48] hover:border-[#E11D48] transition-colors cursor-pointer shrink-0"
+              >
+                CLOSE [ESC]
+              </button>
+            </div>
+            <img
+              src={lightboxImage.src}
+              alt={lightboxImage.label}
+              className="max-h-[82vh] w-auto max-w-full object-contain border border-[#FAF3E6]/25 shadow-2xl"
+            />
+          </div>
+        </div>
+      )}
     </div>
   );
 }

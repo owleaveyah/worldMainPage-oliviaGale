@@ -132,8 +132,46 @@ export const brandCases = [
     ],
   },
   {
+    id: 'icon-publication-2025',
+    index: 'CASE 04',
+    status: 'SHIPPED',
+    title: 'ICON Publication — WVSU CICT 2025 Rebranding',
+    client: 'Official Student Publication of WVSU - CICT',
+    role: 'Brand & Visual Identity Designer',
+    year: '2025',
+    images: [
+      '/images/brand/icon-pub-profile.jpg',
+      '/images/brand/icon-pub-cover.png',
+    ],
+    imageLabels: [
+      'Profile Picture — Nib Emblem',
+      'Cover Photo — Publication Banner',
+    ],
+    imageBg: '#1E1B1B',
+    summary:
+      '2025 visual rebranding for ICON Publication, the official student publication of WVSU - CICT—featuring a refreshed fountain pen nib emblem and dark editorial social banner.',
+    pillars: [
+      {
+        label: 'Pen Nib & Signal Emblem',
+        detail:
+          'Pairs a stylized white fountain pen nib with concentric signal rings set inside an orange gradient circle on deep charcoal—bridging campus journalism and CICT identity.',
+      },
+      {
+        label: 'Profile & Cover Banner System',
+        detail:
+          'Coordinated the square profile avatar with a widescreen dark cover photo combining two-tone "ICON Publication" display typography, warm umber geometry, and light streaks.',
+      },
+    ],
+    palette: ['#FF7D01', '#FB6100', '#F97A00', '#654C30', '#F5F5F5', '#1E1B1B'],
+    deliverables: [
+      'Rebrand Emblem (Profile Picture)',
+      'Social Cover Banner',
+      'Wordmark & Tagline Lockup',
+    ],
+  },
+  {
     id: 'cloudkitchen-wip',
-    index: 'WIP 04',
+    index: 'WIP 05',
     status: 'IN PROGRESS',
     isPlaceholder: true,
     title: 'CloudKitchen — Brand & Logo',
